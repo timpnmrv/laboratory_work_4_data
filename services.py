@@ -1,8 +1,3 @@
-"""Дано: атомарный create_order уровня вашего ДЗ.
-Одна транзакция, откат при сбое — против СБОЯ он корректен.
-Против КОНКУРЕНЦИИ — нет. Это вы и исследуете. Правите только этот файл.
-"""
-from sqlalchemy import select, update
 from models import User, Product, Order
 
 class OutOfStockError(Exception): pass
@@ -10,7 +5,7 @@ class InsufficientFundsError(Exception): pass
 
 def create_order(session, user_id, product_id):
     with session.begin():
-        user = session.get(User, user_id)
+        user = session.get(User, user_id, with_for_update=True)
         if user is None:
             raise LookupError("Пользователь не найден")
         product = session.get(Product, product_id)
